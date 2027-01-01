@@ -4,6 +4,8 @@
     <color name="card_dark">#24222B</color>
     <color name="mini_player_bg">#1B1917</color>
     <color name="accent_orange">#E87A24</color>
+    <!-- Tambahkan baris ini -->
+    <color name="accent_orange_light">#FFA726</color>
     <color name="text_primary">#F5F3F0</color>
     <color name="text_muted">#A6A19A</color>
 </resources>
