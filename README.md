@@ -1,36 +1,16 @@
-# Clock Face Widget
+# Asic - Android Music Player (Siap Build via GitHub Actions)
 
-Project Android Studio Kotlin untuk widget jam analog Home Screen.
+Proyek Android Kotlin & XML dengan nama **Asic** (`com.aminsambung.asic`), lengkap dengan ikon aplikasi adaptif dan workflow GitHub Actions.
 
-## Fitur
-- 4 Clock Face: Classic Black, Classic White, Space, Roman.
-- Preview desain dari aplikasi.
-- Pilihan tampilkan jarum detik.
-- Widget Home Screen.
-- Update otomatis setiap menit.
-- Update kembali setelah reboot.
-- Tap widget membuka aplikasi pengaturan.
-- Semua clock face digambar menggunakan Canvas/Bitmap sehingga tidak membutuhkan gambar eksternal.
+## Semua Menu & Tombol Sudah Berfungsi:
+- **Tab Pustaka**: `LAGU`, `ALBUM`, `ARTIS`, `PLAYLIST`, `BUKU` + Pencarian real-time + Urutkan (A-Z / Z-A) + Tambah Playlist baru (`+`).
+- **Tombol Titik Tiga (⋮)**: Menu popup aktif di item Lagu, Album, Playlist, Layar Player, dan Ekualiser.
+- **Kontrol Pemutar**: Play/Pause, Next, Previous, Shuffle (Acak), Repeat (Off / All / One), SeekBar waktu nyata, Favorit (Hati), Antrean Putar, Kecepatan Putar, Sleep Timer, dan Volume.
+- **Ekualiser**: Preset interaktif, 5-band slider, dan 2 Rotary Knob (BASS & VIRTUALIZER).
+- **Lirik & Tema**: Tampilan lirik tersinkronisasi dan ganti tema wallpaper.
+- **Ikon Aplikasi Asic**: Sudah terpasang di `mipmap-anydpi-v26` dan fallback di semua resolusi `mipmap-*`.
 
-## Cara membuka
-1. Ekstrak ZIP.
-2. Buka folder `ClockFaceWidget` melalui Android Studio.
-3. Tunggu Gradle Sync.
-4. Sambungkan perangkat Android atau jalankan emulator.
-5. Build/Run.
-6. Buka aplikasi dan pilih Clock Face.
-7. Tekan lama Home Screen -> Widgets -> Clock Face Widget.
-
-## Catatan
-Widget menggunakan AlarmManager dengan interval 60 detik. Android dapat menunda alarm ketika perangkat masuk mode hemat daya/Doze. Untuk widget jam Home Screen, pendekatan ini lebih hemat dibanding menjalankan foreground service terus-menerus.
-
-## Paket
-`com.example.clockfacewidget`
-
-## Pengembangan berikutnya
-- Pilih warna jarum.
-- Upload background/foto sendiri.
-- Editor ukuran dan posisi.
-- Transparansi widget.
-- Beberapa widget dengan face berbeda.
-- Komplikasi tanggal/cuaca.
+## Cara Build APK di GitHub Actions
+1. Upload & ekstrak `Asic.zip` ke root repository GitHub.
+2. Buka tab **Actions** → pilih **Build Asic APK** → klik **Run workflow**.
+3. Unduh artifact **Asic-debug-apk** berisi `app-debug.apk`.
