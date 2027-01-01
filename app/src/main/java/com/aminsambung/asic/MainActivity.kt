@@ -8,7 +8,11 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.widget.*
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.PopupMenu
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -39,6 +43,10 @@ class MainActivity : AppCompatActivity() {
 
     private val stateListener: () -> Unit = { updateMiniPlayer() }
 
+    companion object {
+        private const val REQ_AUDIO_PERMISSION = 100
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -53,11 +61,11 @@ class MainActivity : AppCompatActivity() {
         tvRecentCount = findViewById(R.id.tvRecentCount)
         etSearch = findViewById(R.id.etSearch)
 
-        requestAudioPermission()
         setupTabs()
         setupSearchAndButtons()
         setupMiniPlayer()
-        showPlaylists()
+        requestAudioPermission()
+        refreshCountsAndView()
 
         PlaybackController.addListener(stateListener)
         updateMiniPlayer()
@@ -66,8 +74,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateMiniPlayer()
-        tvFavCount.text = "(${MusicRepository.favorites.size})"
-        tvRecentCount.text = "(${MusicRepository.songs.size})"
+        refreshCountsAndView()
     }
 
     override fun onDestroy() {
@@ -75,22 +82,80 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_AUDIO_PERMISSION) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                loadAudioNow()
+            } else {
+                Toast.makeText(this, "Izin akses musik ditolak", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun loadAudioNow() {
+        MusicRepository.loadDeviceAudio(this)
+        if (sortAsc) {
+            MusicRepository.songs.sortBy { it.title.lowercase() }
+        } else {
+            MusicRepository.songs.sortByDescending { it.title.lowercase() }
+        }
+        refreshCountsAndView()
+        updateMiniPlayer()
+    }
+
+    private fun refreshCountsAndView() {
+        tvFavCount.text = "(${MusicRepository.favorites.size})"
+        tvRecentCount.text = "(${MusicRepository.songs.size})"
+        refreshCurrentTab()
+    }
+
     private fun setupMiniPlayer() {
         findViewById<View>(R.id.miniPlayer).setOnClickListener {
+            if (MusicRepository.songs.isEmpty()) {
+                Toast.makeText(this, "Belum ada lagu di penyimpanan", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             startActivity(Intent(this, PlayerActivity::class.java))
         }
-        miniPlayPause.setOnClickListener { PlaybackController.togglePlayPause(this) }
-        findViewById<View>(R.id.miniNext).setOnClickListener { PlaybackController.next(this) }
-        findViewById<View>(R.id.miniPrev).setOnClickListener { PlaybackController.prev(this) }
+        miniPlayPause.setOnClickListener {
+            if (MusicRepository.songs.isEmpty()) {
+                Toast.makeText(this, "Belum ada lagu untuk diputar", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            PlaybackController.togglePlayPause(this)
+        }
+        findViewById<View>(R.id.miniNext).setOnClickListener {
+            if (MusicRepository.songs.isNotEmpty()) PlaybackController.next(this)
+        }
+        findViewById<View>(R.id.miniPrev).setOnClickListener {
+            if (MusicRepository.songs.isNotEmpty()) PlaybackController.prev(this)
+        }
         findViewById<View>(R.id.miniQueueBtn).setOnClickListener { showQueueDialog() }
     }
 
     private fun updateMiniPlayer() {
-        val song = MusicRepository.currentSong()
+        val total = MusicRepository.songs.size
+        if (total == 0) {
+            miniTitle.text = "Belum ada lagu"
+            miniArtist.text = "Izinkan akses audio atau tambahkan lagu"
+            miniPlayPause.setImageResource(R.drawable.ic_play)
+            tvQueueCount.text = "#0/0"
+            return
+        }
+
+        val safeIndex = MusicRepository.currentSongIndex.coerceIn(0, total - 1)
+        val song = MusicRepository.songs[safeIndex]
         miniTitle.text = song.title
         miniArtist.text = song.artist
-        miniPlayPause.setImageResource(if (PlaybackController.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
-        tvQueueCount.text = "#${MusicRepository.currentSongIndex + 1}/${MusicRepository.songs.size}"
+        miniPlayPause.setImageResource(
+            if (PlaybackController.isPlaying) R.drawable.ic_pause else R.drawable.ic_play
+        )
+        tvQueueCount.text = "#${safeIndex + 1}/$total"
     }
 
     private fun setupSearchAndButtons() {
@@ -99,11 +164,17 @@ class MainActivity : AppCompatActivity() {
             if (favSongs.isEmpty()) {
                 Toast.makeText(this, "Belum ada lagu favorit", Toast.LENGTH_SHORT).show()
             } else {
-                showSongsList(favSongs.map { PlaylistItem(it.title, "${it.artist} • Favorit", R.drawable.bg_album_art_1) })
+                showSongsList(
+                    items = favSongs.map {
+                        PlaylistItem(it.title, "${it.artist} • Favorit", R.drawable.bg_album_art_1)
+                    },
+                    backingSongs = favSongs
+                )
             }
         }
         findViewById<View>(R.id.cardRecent).setOnClickListener {
             currentTab = 0
+            highlightTabByIndex(0)
             showSongs()
         }
         findViewById<View>(R.id.cardThemeShortcut).setOnClickListener {
@@ -117,8 +188,11 @@ class MainActivity : AppCompatActivity() {
                 .setPositiveButton("Simpan") { _, _ ->
                     val name = input.text.toString().trim()
                     if (name.isNotEmpty()) {
-                        MusicRepository.playlists.add(0, PlaylistItem(name, "0 lagu", R.drawable.bg_album_art_3))
-                        if (currentTab == 3) showPlaylists()
+                        MusicRepository.playlists.add(
+                            0,
+                            PlaylistItem(name, "0 lagu", R.drawable.bg_album_art_3)
+                        )
+                        if (currentTab == 3) showPlaylists(etSearch.text.toString())
                         Toast.makeText(this, "Playlist '$name' dibuat", Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -127,36 +201,57 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btnSort).setOnClickListener {
             sortAsc = !sortAsc
-            if (sortAsc) MusicRepository.songs.sortBy { it.title.lowercase() }
-            else MusicRepository.songs.sortByDescending { it.title.lowercase() }
-            Toast.makeText(this, if (sortAsc) "Urutkan: A - Z" else "Urutkan: Z - A", Toast.LENGTH_SHORT).show()
+            if (sortAsc) {
+                MusicRepository.songs.sortBy { it.title.lowercase() }
+            } else {
+                MusicRepository.songs.sortByDescending { it.title.lowercase() }
+            }
+            Toast.makeText(
+                this,
+                if (sortAsc) "Urutkan: A - Z" else "Urutkan: Z - A",
+                Toast.LENGTH_SHORT
+            ).show()
             refreshCurrentTab()
         }
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
-            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) { refreshCurrentTab(s?.toString() ?: "") }
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {
+                refreshCurrentTab(s?.toString() ?: "")
+            }
             override fun afterTextChanged(s: Editable?) {}
         })
     }
 
-    private fun setupTabs() {
-        val tLagu = findViewById<TextView>(R.id.tabLagu)
-        val tAlbum = findViewById<TextView>(R.id.tabAlbum)
-        val tArtis = findViewById<TextView>(R.id.tabArtis)
-        val tPlaylist = findViewById<TextView>(R.id.tabPlaylist)
-        val tBuku = findViewById<TextView>(R.id.tabBuku)
-        val all = listOf(tLagu, tAlbum, tArtis, tPlaylist, tBuku)
+    private fun getTabViews(): List<TextView> = listOf(
+        findViewById(R.id.tabLagu),
+        findViewById(R.id.tabAlbum),
+        findViewById(R.id.tabArtis),
+        findViewById(R.id.tabPlaylist),
+        findViewById(R.id.tabBuku)
+    )
 
-        fun highlight(active: TextView) {
-            all.forEach { it.setTextColor(ContextCompat.getColor(this, R.color.text_secondary)) }
-            active.setTextColor(ContextCompat.getColor(this, R.color.accent_orange))
+    private fun highlightTabByIndex(index: Int) {
+        val all = getTabViews()
+        all.forEachIndexed { idx, tv ->
+            tv.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (idx == index) R.color.accent_orange else R.color.text_secondary
+                )
+            )
         }
+    }
 
-        tLagu.setOnClickListener { currentTab = 0; highlight(tLagu); refreshCurrentTab() }
-        tAlbum.setOnClickListener { currentTab = 1; highlight(tAlbum); refreshCurrentTab() }
-        tArtis.setOnClickListener { currentTab = 2; highlight(tArtis); refreshCurrentTab() }
-        tPlaylist.setOnClickListener { currentTab = 3; highlight(tPlaylist); refreshCurrentTab() }
-        tBuku.setOnClickListener { currentTab = 4; highlight(tBuku); refreshCurrentTab() }
+    private fun setupTabs() {
+        val all = getTabViews()
+        all.forEachIndexed { index, tv ->
+            tv.setOnClickListener {
+                currentTab = index
+                highlightTabByIndex(index)
+                refreshCurrentTab()
+            }
+        }
+        highlightTabByIndex(currentTab)
     }
 
     private fun refreshCurrentTab(query: String = etSearch.text.toString()) {
@@ -169,23 +264,51 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun playSongFromList(songId: Long, openPlayer: Boolean = true) {
+        val realIndex = MusicRepository.songs.indexOfFirst { it.id == songId }
+        if (realIndex == -1) {
+            Toast.makeText(this, "Lagu tidak ditemukan", Toast.LENGTH_SHORT).show()
+            return
+        }
+        PlaybackController.playAt(this, realIndex)
+        if (openPlayer) {
+            startActivity(Intent(this, PlayerActivity::class.java))
+        }
+    }
+
     private fun showPlaylists(q: String = "") {
         quickCards.visibility = View.VISIBLE
         val list = MusicRepository.playlists.filter { it.title.contains(q, true) }
         rvMain.layoutManager = LinearLayoutManager(this)
         rvMain.adapter = PlaylistAdapter(list, { _, _ ->
+            if (MusicRepository.songs.isEmpty()) {
+                Toast.makeText(this, "Belum ada lagu di penyimpanan", Toast.LENGTH_SHORT).show()
+                return@PlaylistAdapter
+            }
             PlaybackController.playAt(this, 0)
             startActivity(Intent(this, PlayerActivity::class.java))
-        }, { anchor, idx, item ->
+        }, { anchor, _, item ->
             val pm = PopupMenu(this, anchor)
             pm.menu.add("Putar Sekarang")
             pm.menu.add("Tambah ke Antrean")
             pm.menu.add("Hapus Playlist")
             pm.setOnMenuItemClickListener { m ->
                 when (m.title) {
-                    "Putar Sekarang" -> { PlaybackController.playAt(this, 0); startActivity(Intent(this, PlayerActivity::class.java)) }
-                    "Tambah ke Antrean" -> Toast.makeText(this, "'${item.title}' ditambahkan ke antrean", Toast.LENGTH_SHORT).show()
-                    "Hapus Playlist" -> { MusicRepository.playlists.remove(item); refreshCurrentTab() }
+                    "Putar Sekarang" -> {
+                        if (MusicRepository.songs.isNotEmpty()) {
+                            PlaybackController.playAt(this, 0)
+                            startActivity(Intent(this, PlayerActivity::class.java))
+                        }
+                    }
+                    "Tambah ke Antrean" -> Toast.makeText(
+                        this,
+                        "'${item.title}' ditambahkan ke antrean",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    "Hapus Playlist" -> {
+                        MusicRepository.playlists.remove(item)
+                        refreshCurrentTab()
+                    }
                 }
                 true
             }
@@ -197,10 +320,21 @@ class MainActivity : AppCompatActivity() {
         quickCards.visibility = View.GONE
         val list = MusicRepository.albums.filter { it.title.contains(q, true) }
         rvMain.layoutManager = GridLayoutManager(this, 2)
-        rvMain.adapter = AlbumGridAdapter(list, { idx, _ ->
-            PlaybackController.playAt(this, idx % MusicRepository.songs.size.coerceAtLeast(1))
-            startActivity(Intent(this, PlayerActivity::class.java))
-        }, { anchor, _, item ->
+        rvMain.adapter = AlbumGridAdapter(list, { idx, item ->
+            if (MusicRepository.songs.isEmpty()) {
+                Toast.makeText(this, "Belum ada lagu di penyimpanan", Toast.LENGTH_SHORT).show()
+                return@AlbumGridAdapter
+            }
+            val matchedSong = MusicRepository.songs.firstOrNull {
+                it.album.equals(item.title, ignoreCase = true)
+            }
+            if (matchedSong != null) {
+                playSongFromList(matchedSong.id, openPlayer = true)
+            } else {
+                PlaybackController.playAt(this, idx % MusicRepository.songs.size)
+                startActivity(Intent(this, PlayerActivity::class.java))
+            }
+        }, { anchor, _, _ ->
             val pm = PopupMenu(this, anchor)
             pm.menu.add("Putar Album")
             pm.menu.add("Ganti Tema")
@@ -215,50 +349,106 @@ class MainActivity : AppCompatActivity() {
 
     private fun showArtists(q: String = "") {
         quickCards.visibility = View.GONE
-        val grouped = MusicRepository.songs.groupBy { it.artist }.filter { it.key.contains(q, true) }
+        val grouped = MusicRepository.songs
+            .groupBy { it.artist }
+            .filter { it.key.contains(q, true) }
         val items = grouped.map { PlaylistItem(it.key, "${it.value.size} lagu", R.drawable.bg_album_art_2) }
-        showSongsList(items)
+        val artistKeys = grouped.keys.toList()
+
+        rvMain.layoutManager = LinearLayoutManager(this)
+        rvMain.adapter = PlaylistAdapter(items, { idx, _ ->
+            val artistName = artistKeys.getOrNull(idx) ?: return@PlaylistAdapter
+            val artistSongs = grouped[artistName].orEmpty()
+            if (artistSongs.isNotEmpty()) {
+                showSongsList(
+                    items = artistSongs.map {
+                        PlaylistItem(it.title, "${it.artist} • ${it.album}", R.drawable.bg_album_art_2)
+                    },
+                    backingSongs = artistSongs
+                )
+            }
+        }, { anchor, idx, _ ->
+            val artistName = artistKeys.getOrNull(idx) ?: return@PlaylistAdapter
+            val artistSongs = grouped[artistName].orEmpty()
+            val pm = PopupMenu(this, anchor)
+            pm.menu.add("Putar Lagu Artis")
+            pm.setOnMenuItemClickListener {
+                artistSongs.firstOrNull()?.let { first ->
+                    playSongFromList(first.id, openPlayer = true)
+                }
+                true
+            }
+            pm.show()
+        })
     }
 
     private fun showBooks(q: String = "") {
         quickCards.visibility = View.GONE
+        val longAudio = MusicRepository.songs.filter { it.durationMs >= 10 * 60 * 1000L }
         val items = listOf(
-            PlaylistItem("Buku Audio & Podcast", "Folder audio berdurasi panjang", R.drawable.bg_album_art_4)
+            PlaylistItem(
+                "Buku Audio & Podcast",
+                "${longAudio.size} audio berdurasi panjang",
+                R.drawable.bg_album_art_4
+            )
         ).filter { it.title.contains(q, true) }
-        showSongsList(items)
+
+        rvMain.layoutManager = LinearLayoutManager(this)
+        rvMain.adapter = PlaylistAdapter(items, { _, _ ->
+            if (longAudio.isNotEmpty()) {
+                showSongsList(
+                    items = longAudio.map {
+                        PlaylistItem(it.title, "${it.artist} • Durasi panjang", R.drawable.bg_album_art_4)
+                    },
+                    backingSongs = longAudio
+                )
+            } else {
+                Toast.makeText(this, "Belum ada audio berdurasi panjang", Toast.LENGTH_SHORT).show()
+            }
+        }, { _, _, _ -> })
     }
 
     private fun showSongs(q: String = "") {
         quickCards.visibility = View.GONE
         val list = MusicRepository.songs.filter {
-            it.title.contains(q, true) || it.artist.contains(q, true)
+            it.title.contains(q, true) ||
+                it.artist.contains(q, true) ||
+                it.album.contains(q, true)
         }
-        showSongsList(list.map {
-            PlaylistItem(it.title, "${it.artist} • ${it.album}", R.drawable.bg_album_art_1)
-        })
+        showSongsList(
+            items = list.map {
+                PlaylistItem(it.title, "${it.artist} • ${it.album}", R.drawable.bg_album_art_1)
+            },
+            backingSongs = list
+        )
     }
 
-    private fun showSongsList(items: List<PlaylistItem>) {
+    private fun showSongsList(
+        items: List<PlaylistItem>,
+        backingSongs: List<com.aminsambung.asic.data.SongItem>
+    ) {
         rvMain.layoutManager = LinearLayoutManager(this)
         rvMain.adapter = PlaylistAdapter(items, { idx, _ ->
-            PlaybackController.playAt(this, idx % MusicRepository.songs.size.coerceAtLeast(1))
-            startActivity(Intent(this, PlayerActivity::class.java))
-        }, { anchor, idx, item ->
+            val song = backingSongs.getOrNull(idx) ?: return@PlaylistAdapter
+            playSongFromList(song.id, openPlayer = true)
+        }, { anchor, idx, _ ->
+            val song = backingSongs.getOrNull(idx) ?: return@PlaylistAdapter
             val pm = PopupMenu(this, anchor)
             pm.menu.add("Putar Sekarang")
             pm.menu.add("Jadikan Favorit")
             pm.menu.add("Buka Ekualiser")
             pm.menu.add("Lihat Lirik")
             pm.setOnMenuItemClickListener { m ->
-                val song = MusicRepository.songs.getOrNull(idx)
                 when (m.title) {
-                    "Putar Sekarang" -> { PlaybackController.playAt(this, idx); startActivity(Intent(this, PlayerActivity::class.java)) }
+                    "Putar Sekarang" -> playSongFromList(song.id, openPlayer = true)
                     "Jadikan Favorit" -> {
-                        if (song != null) {
-                            val fav = MusicRepository.toggleFavorite(song.id)
-                            tvFavCount.text = "(${MusicRepository.favorites.size})"
-                            Toast.makeText(this, if (fav) "Ditambahkan ke Favorit" else "Dihapus dari Favorit", Toast.LENGTH_SHORT).show()
-                        }
+                        val fav = MusicRepository.toggleFavorite(song.id)
+                        tvFavCount.text = "(${MusicRepository.favorites.size})"
+                        Toast.makeText(
+                            this,
+                            if (fav) "Ditambahkan ke Favorit" else "Dihapus dari Favorit",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                     "Buka Ekualiser" -> startActivity(Intent(this, EqualizerActivity::class.java))
                     "Lihat Lirik" -> startActivity(Intent(this, LyricsActivity::class.java))
@@ -270,7 +460,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showQueueDialog() {
-        val titles = MusicRepository.songs.mapIndexed { i, s -> "${i + 1}. ${s.title} - ${s.artist}" }.toTypedArray()
+        if (MusicRepository.songs.isEmpty()) {
+            Toast.makeText(this, "Antrean masih kosong", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val titles = MusicRepository.songs
+            .mapIndexed { i, s -> "${i + 1}. ${s.title} - ${s.artist}" }
+            .toTypedArray()
         AlertDialog.Builder(this)
             .setTitle("Antrean Putar (${titles.size})")
             .setItems(titles) { _, which ->
@@ -281,12 +477,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestAudioPermission() {
-        val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
-        if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-            MusicRepository.loadDeviceAudio(this)
+        val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
         } else {
-            ActivityCompat.requestPermissions(this, arrayOf(perm), 100)
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+
+        if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+            loadAudioNow()
+        } else {
+            ActivityCompat.requestPermissions(this, arrayOf(perm), REQ_AUDIO_PERMISSION)
         }
     }
 }
