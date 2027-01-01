@@ -1,4 +1,13 @@
 <resources>
-    <string name="app_name">Clock Face Widget</string>
-    <string name="widget_description">Analog clock face widget</string>
+    <string name="app_name">Asic</string>
+    <string name="tab_lagu">LAGU</string>
+    <string name="tab_album">ALBUM</string>
+    <string name="tab_artis">ARTIS</string>
+    <string name="tab_playlist">PLAYLIST</string>
+    <string name="tab_buku">BUKU</string>
+    <string name="title_eq">Ekualiser</string>
+    <string name="title_lyrics">Lirik</string>
+    <string name="title_wallpaper">Ganti kertas dinding</string>
+    <string name="eq_off">MATIKAN</string>
+    <string name="eq_on">MENYALAKAN</string>
 </resources>
