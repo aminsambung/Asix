@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:scrollbars="none"
+        android:background="#26140D">
+        <LinearLayout
+            android:id="@+id/tabContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp">
+
+            <TextView android:id="@+id/tabLagu"
+                android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:gravity="center" android:paddingHorizontal="14dp"
+                android:text="@string/tab_lagu" android:textStyle="bold" android:textColor="@color/text_secondary" />
+
+            <TextView android:id="@+id/tabAlbum"
+                android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:gravity="center" android:paddingHorizontal="14dp"
+                android:text="@string/tab_album" android:textStyle="bold" android:textColor="@color/text_secondary" />
+
+            <TextView android:id="@+id/tabArtis"
+                android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:gravity="center" android:paddingHorizontal="14dp"
+                android:text="@string/tab_artis" android:textStyle="bold" android:textColor="@color/text_secondary" />
+
+            <TextView android:id="@+id/tabPlaylist"
+                android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:gravity="center" android:paddingHorizontal="14dp"
+                android:text="@string/tab_playlist" android:textStyle="bold" android:textColor="@color/accent_orange" />
+
+            <TextView android:id="@+id/tabBuku"
+                android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:gravity="center" android:paddingHorizontal="14dp"
+                android:text="@string/tab_buku" android:textStyle="bold" android:textColor="@color/text_secondary" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:background="#1A100D">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_search" />
+        <EditText
+            android:id="@+id/etSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:background="@null"
+            android:hint="Cari lagu, album, atau playlist..."
+            android:textColorHint="@color/text_secondary"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:singleLine="true" />
+        <ImageView android:id="@+id/btnActionOne" android:layout_width="32dp" android:layout_height="32dp" android:padding="4dp" android:src="@drawable/ic_add" />
+        <ImageView android:id="@+id/btnSort" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="8dp" android:padding="4dp" android:src="@drawable/ic_sort" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:id="@+id/quickCardsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingVertical="10dp"
+        android:paddingHorizontal="12dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/cardFavorit" android:layout_width="140dp" android:layout_height="76dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_card_rounded" android:layout_marginEnd="10dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Favorit" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="14sp" />
+                <TextView android:id="@+id/tvFavCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="(0)" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/cardRecent" android:layout_width="160dp" android:layout_height="76dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_card_rounded" android:layout_marginEnd="10dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Baru ditambahkan" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="13sp" />
+                <TextView android:id="@+id/tvRecentCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="(5)" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/cardThemeShortcut" android:layout_width="140dp" android:layout_height="76dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_card_rounded">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ganti Tema" android:textColor="@color/accent_orange" android:textStyle="bold" android:textSize="14sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Wallpaper" android:textColor="@color/text_secondary" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMain"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="12dp"
+        android:clipToPadding="false" />
+
+    <ProgressBar
+        style="?android:attr/progressBarStyleHorizontal"
+        android:id="@+id/miniProgress"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="@color/accent_orange"
+        android:progressBackgroundTint="#33FFFFFF" />
+
+    <LinearLayout
+        android:id="@+id/miniPlayer"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:background="#161620">
+
+        <ImageView android:id="@+id/miniCover" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_album_art_1" android:padding="10dp" android:src="@drawable/ic_music_note" />
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginHorizontal="12dp">
+            <TextView android:id="@+id/miniTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Asic Player" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" />
+            <TextView android:id="@+id/miniArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tand G" android:textColor="@color/text_secondary" android:textSize="12sp" android:singleLine="true" />
+        </LinearLayout>
+
+        <ImageView android:id="@+id/miniPrev" android:layout_width="32dp" android:layout_height="32dp" android:padding="4dp" android:src="@drawable/ic_prev" />
+        <ImageView android:id="@+id/miniPlayPause" android:layout_width="42dp" android:layout_height="42dp" android:layout_marginHorizontal="6dp" android:padding="9dp" android:background="@drawable/bg_orange_circle" android:src="@drawable/ic_play" />
+        <ImageView android:id="@+id/miniNext" android:layout_width="32dp" android:layout_height="32dp" android:padding="4dp" android:src="@drawable/ic_next" />
+
+        <LinearLayout android:id="@+id/miniQueueBtn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="6dp">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_queue" />
+            <TextView android:id="@+id/tvQueueCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#1/5" android:textColor="@color/text_secondary" android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

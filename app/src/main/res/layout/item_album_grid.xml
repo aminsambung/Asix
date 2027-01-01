@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="6dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="156dp">
+        <ImageView android:id="@+id/albumCover" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_album_art_3" android:padding="42dp" android:src="@drawable/ic_music_note" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="#88000000">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/albumTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Favorit" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="14sp" android:singleLine="true" />
+                <TextView android:id="@+id/albumArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&lt;Tidak diketahui&gt;" android:textColor="@color/text_secondary" android:textSize="11sp" android:singleLine="true" />
+            </LinearLayout>
+            <ImageView android:id="@+id/albumMore" android:layout_width="28dp" android:layout_height="28dp" android:padding="4dp" android:src="@drawable/ic_more" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

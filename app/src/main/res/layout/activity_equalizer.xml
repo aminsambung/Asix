@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark"
+    android:padding="16dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:id="@+id/btnBackEq" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp" android:src="@drawable/ic_back" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="@string/title_eq" android:textColor="@color/text_primary" android:textSize="18sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/btnMoreEq" android:layout_width="32dp" android:layout_height="32dp" android:padding="4dp" android:src="@drawable/ic_more" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:gravity="center" android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/eq_off" android:textColor="@color/text_secondary" android:textSize="13sp" />
+        <Switch android:id="@+id/switchEq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:checked="true" android:thumbTint="@color/accent_orange" android:trackTint="#66FFA000" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/eq_on" android:textColor="@color/text_primary" android:textSize="13sp" />
+    </LinearLayout>
+
+    <Spinner android:id="@+id/spinnerPreset" android:layout_width="220dp" android:layout_height="44dp" android:layout_gravity="center_horizontal" android:layout_marginTop="16dp" android:background="@drawable/bg_card_rounded" android:paddingHorizontal="12dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="20dp" android:gravity="center" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvBand0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:textColor="@color/accent_orange" android:textSize="12sp"/>
+            <SeekBar android:id="@+id/sbBand0" android:layout_width="180dp" android:layout_height="40dp" android:rotation="270" android:max="30" android:progress="18" android:progressTint="@color/accent_orange" android:thumbTint="@color/accent_orange" android:layout_marginVertical="70dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="60Hz" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvBand1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/accent_orange" android:textSize="12sp"/>
+            <SeekBar android:id="@+id/sbBand1" android:layout_width="180dp" android:layout_height="40dp" android:rotation="270" android:max="30" android:progress="15" android:progressTint="@color/accent_orange" android:thumbTint="@color/accent_orange" android:layout_marginVertical="70dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="230Hz" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvBand2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/accent_orange" android:textSize="12sp"/>
+            <SeekBar android:id="@+id/sbBand2" android:layout_width="180dp" android:layout_height="40dp" android:rotation="270" android:max="30" android:progress="15" android:progressTint="@color/accent_orange" android:thumbTint="@color/accent_orange" android:layout_marginVertical="70dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="910Hz" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvBand3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6" android:textColor="@color/accent_orange" android:textSize="12sp"/>
+            <SeekBar android:id="@+id/sbBand3" android:layout_width="180dp" android:layout_height="40dp" android:rotation="270" android:max="30" android:progress="21" android:progressTint="@color/accent_orange" android:thumbTint="@color/accent_orange" android:layout_marginVertical="70dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3.6kHz" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvBand4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-1" android:textColor="@color/accent_orange" android:textSize="12sp"/>
+            <SeekBar android:id="@+id/sbBand4" android:layout_width="180dp" android:layout_height="40dp" android:rotation="270" android:max="30" android:progress="14" android:progressTint="@color/accent_orange" android:thumbTint="@color/accent_orange" android:layout_marginVertical="70dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14kHz" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="180dp" android:gravity="center" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <com.aminsambung.asic.ui.RotaryKnobView android:id="@+id/knobBass" android:layout_width="130dp" android:layout_height="130dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="BASS" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="13sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <com.aminsambung.asic.ui.RotaryKnobView android:id="@+id/knobVirt" android:layout_width="130dp" android:layout_height="130dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="VIRTUALIZER" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

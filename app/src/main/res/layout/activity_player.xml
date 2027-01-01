@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/playerRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_player_gradient"
+    android:padding="16dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/btnBack" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp" android:src="@drawable/ic_back" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="horizontal">
+            <TextView android:id="@+id/tabPlaying" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:text="Antrean" android:textColor="@color/text_secondary" android:textSize="14sp" />
+            <TextView android:layout_width="1dp" android:layout_height="18dp" android:background="#55FFFFFF" />
+            <TextView android:id="@+id/tabSong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:text="Lagu" android:textColor="@color/accent_orange" android:textStyle="bold" android:textSize="14sp" />
+            <TextView android:layout_width="1dp" android:layout_height="18dp" android:background="#55FFFFFF" />
+            <TextView android:id="@+id/tabLyrics" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:text="Lirik" android:textColor="@color/text_secondary" android:textSize="14sp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/btnMorePlayer" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp" android:src="@drawable/ic_more" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center">
+        <ImageView android:id="@+id/imgAlbumArt" android:layout_width="270dp" android:layout_height="270dp" android:layout_gravity="center" android:background="@drawable/bg_cover_circle" android:padding="64dp" android:src="@drawable/ic_music_note" />
+    </FrameLayout>
+
+    <TextView android:id="@+id/tvTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Liburan musim panas yang panas" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="marquee" />
+    <TextView android:id="@+id/tvArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:text="Tand G" android:textColor="@color/text_secondary" android:textSize="14sp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="28dp" android:layout_marginHorizontal="8dp" android:background="@drawable/bg_pill_bar" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+        <ImageView android:id="@+id/btnSpeed" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_speed" />
+        <ImageView android:id="@+id/btnEq" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_eq" />
+        <ImageView android:id="@+id/btnFav" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_heart" />
+        <ImageView android:id="@+id/btnAddQueue" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_queue" />
+        <ImageView android:id="@+id/btnTimer" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_timer" />
+        <ImageView android:id="@+id/btnVol" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_volume" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/tvCurrentTime" android:layout_width="48dp" android:layout_height="wrap_content" android:text="00:00" android:textColor="@color/text_secondary" android:textSize="12sp" />
+        <SeekBar android:id="@+id/seekBar" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:progressTint="@color/accent_orange" android:thumbTint="@color/accent_orange" android:progress="0" />
+        <TextView android:id="@+id/tvTotalTime" android:layout_width="48dp" android:layout_height="wrap_content" android:gravity="end" android:text="00:00" android:textColor="@color/text_secondary" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="76dp" android:layout_marginTop="12dp" android:layout_marginBottom="8dp" android:orientation="horizontal" android:gravity="center">
+        <ImageView android:id="@+id/btnShuffle" android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp" android:src="@drawable/ic_shuffle" />
+        <ImageView android:id="@+id/btnPrev" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginStart="16dp" android:padding="10dp" android:src="@drawable/ic_prev" />
+        <ImageView android:id="@+id/btnPlayPause" android:layout_width="68dp" android:layout_height="68dp" android:layout_marginHorizontal="20dp" android:padding="16dp" android:background="@drawable/bg_orange_circle" android:src="@drawable/ic_pause" />
+        <ImageView android:id="@+id/btnNext" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="16dp" android:padding="10dp" android:src="@drawable/ic_next" />
+        <ImageView android:id="@+id/btnRepeat" android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp" android:src="@drawable/ic_repeat" />
+    </LinearLayout>
+</LinearLayout>
