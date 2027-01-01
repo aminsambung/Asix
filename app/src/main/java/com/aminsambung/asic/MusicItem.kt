@@ -1,4 +1,4 @@
-package com.aminsambung.musicplayer
+package com.aminsambung.asic
 
 import android.net.Uri
 
